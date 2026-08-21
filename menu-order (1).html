@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arora's Cafe — Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --turmeric:#E8A33D;
+    --maroon:#8B1E3F;
+    --charcoal:#241C1A;
+    --cardamom:#4A5D45;
+    --cream:#F6EDE0;
+    --ink:#16110F;
+    --line: rgba(22,17,15,0.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    min-height:100vh;
+    padding-bottom:96px;
+  }
+  .header{
+    background:var(--charcoal);
+    color:var(--cream);
+    padding:28px 20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .header::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:140px; height:140px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--turmeric) 0%, transparent 70%);
+    opacity:0.35;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--turmeric);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:34px;
+    margin:0;
+    line-height:1.05;
+  }
+  .sub{
+    font-size:13px;
+    color:rgba(246,237,224,0.65);
+    margin:8px 0 18px;
+  }
+  .table-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    position:relative;
+    z-index:1;
+  }
+  .table-row label{
+    font-size:12px;
+    color:rgba(246,237,224,0.75);
+    white-space:nowrap;
+  }
+  .table-row input{
+    flex:1;
+    background:rgba(246,237,224,0.1);
+    border:1px solid rgba(246,237,224,0.3);
+    color:var(--cream);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    max-width:110px;
+  }
+  .table-row input::placeholder{color:rgba(246,237,224,0.4);}
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:14px 20px;
+    background:var(--cream);
+    position:sticky;
+    top:0;
+    z-index:5;
+    border-bottom:1px solid var(--line);
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.03em;
+    padding:8px 14px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .tab.active{
+    background:var(--maroon);
+    border-color:var(--maroon);
+    color:#fff;
+  }
+
+  .category{ padding:22px 20px 6px; }
+  .category-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:20px;
+    margin:0 0 4px;
+    color:var(--maroon);
+  }
+  .category-note{
+    font-size:12px;
+    color:rgba(22,17,15,0.55);
+    margin:0 0 14px;
+  }
+
+  .item{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .item-main{ flex:1; }
+  .item-name-row{
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .dot{
+    width:9px; height:9px;
+    border-radius:2px;
+    border:1.5px solid var(--cardamom);
+    flex:0 0 auto;
+    position:relative;
+  }
+  .dot::after{
+    content:"";
+    position:absolute; inset:2px;
+    border-radius:50%;
+    background:var(--cardamom);
+  }
+  .dot.nonveg{ border-color:var(--maroon); }
+  .dot.nonveg::after{ background:var(--maroon); border-radius:0 50% 0 50%; }
+  .item-name{
+    font-weight:600;
+    font-size:15px;
+  }
+  .item-desc{
+    font-size:12.5px;
+    color:rgba(22,17,15,0.55);
+    margin:3px 0 0;
+    line-height:1.4;
+  }
+  .item-price{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    margin-top:6px;
+    color:var(--charcoal);
+  }
+  .item-side{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    justify-content:center;
+    gap:6px;
+    flex:0 0 auto;
+  }
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:0;
+    border:1px solid var(--maroon);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .stepper button{
+    width:30px; height:30px;
+    border:none;
+    background:#fff;
+    color:var(--maroon);
+    font-size:16px;
+    cursor:pointer;
+  }
+  .stepper button:active{ background:var(--maroon); color:#fff; }
+  .stepper span{
+    min-width:22px;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+  .add-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.03em;
+    background:var(--maroon);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:8px 14px;
+    cursor:pointer;
+  }
+
+  .cart-bar{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:var(--charcoal);
+    color:var(--cream);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 -6px 20px rgba(0,0,0,0.18);
+    transform:translateY(120%);
+    transition:transform .25s ease;
+    z-index:10;
+  }
+  .cart-bar.visible{ transform:translateY(0); }
+  .cart-info{ font-family:'IBM Plex Mono',monospace; font-size:13px; }
+  .cart-info b{ color:var(--turmeric); }
+  .review-btn{
+    background:var(--turmeric);
+    color:var(--ink);
+    border:none;
+    border-radius:8px;
+    padding:11px 18px;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(22,17,15,0.55);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:20;
+  }
+  .overlay.open{ display:flex; }
+  .ticket{
+    background:#fff;
+    width:100%;
+    max-width:480px;
+    max-height:86vh;
+    overflow-y:auto;
+    border-radius:18px 18px 0 0;
+    padding:26px 22px 30px;
+    position:relative;
+  }
+  .ticket-head{
+    text-align:center;
+    padding-bottom:16px;
+    border-bottom:2px dashed var(--line);
+    margin-bottom:16px;
+  }
+  .ticket-head .eyebrow{ color:var(--maroon); }
+  .order-no{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:30px;
+    color:var(--charcoal);
+    margin:2px 0;
+  }
+  .ticket-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:rgba(22,17,15,0.55);
+  }
+  .ticket-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:13.5px;
+    padding:7px 0;
+  }
+  .ticket-line .qty{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--maroon);
+    margin-right:8px;
+  }
+  .ticket-total{
+    display:flex;
+    justify-content:space-between;
+    border-top:2px dashed var(--line);
+    margin-top:10px;
+    padding-top:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:16px;
+  }
+  .ticket-note{
+    background:var(--cream);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:12.5px;
+    color:var(--charcoal);
+    margin-top:18px;
+    text-align:center;
+    line-height:1.5;
+  }
+  .ticket-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  .ticket-actions button{
+    flex:1;
+    border-radius:9px;
+    padding:12px;
+    font-size:13px;
+    font-weight:600;
+    border:none;
+    cursor:pointer;
+  }
+  .close-btn{ background:var(--cream); color:var(--ink); }
+  .new-btn{ background:var(--maroon); color:#fff; }
+  .empty-cart{
+    text-align:center;
+    color:rgba(22,17,15,0.5);
+    font-size:13px;
+    padding:20px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="eyebrow">Table Order · Scan &amp; Go</p>
+  <h1>Arora's Cafe</h1>
+  <p class="sub">Tea, coffee, snacks &amp; more — tap to order</p>
+  <div class="table-row">
+    <label for="tableNum">Table No.</label>
+    <input id="tableNum" type="text" placeholder="e.g. 7" inputmode="numeric">
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="menu"></div>
+
+<div class="cart-bar" id="cartBar">
+  <div class="cart-info"><b id="cartCount">0</b> items · ₹<span id="cartTotal">0</span></div>
+  <button class="review-btn" onclick="openTicket()">Review Order</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="ticket">
+    <div class="ticket-head">
+      <p class="eyebrow">Order Ticket</p>
+      <div class="order-no" id="orderNo">#000</div>
+      <div class="ticket-meta" id="ticketMeta"></div>
+    </div>
+    <div id="ticketLines"></div>
+    <div class="ticket-total"><span>Total</span><span id="ticketTotal">₹0</span></div>
+    <div class="ticket-note">Show this screen to a staff member to place your order. This device does not send the order automatically.</div>
+    <div class="ticket-actions">
+      <button class="close-btn" onclick="closeTicket()">Back to Menu</button>
+      <button class="new-btn" onclick="newOrder()">Start New Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MENU = [
+  { cat: "Hot Beverages", note: "", items: [
+    { name: "Special Masala Tea", veg: true, desc: "", price: 20 },
+    { name: "Special Masala Tea (Kulhad)", veg: true, desc: "Served in a clay cup", price: 30 },
+    { name: "Special Hot Coffee", veg: true, desc: "", price: 30 },
+    { name: "Lemon Honey Tea", veg: true, desc: "", price: 60 },
+  ]},
+  { cat: "Cold Beverages", note: "", items: [
+    { name: "Cold Coffee (Small)", veg: true, desc: "", price: 50 },
+    { name: "Cold Coffee (Large)", veg: true, desc: "", price: 60 },
+    { name: "Cold Coffee with Ice Cream", veg: true, desc: "", price: 70 },
+    { name: "Lemonade", veg: true, desc: "", price: 60 },
+    { name: "Iced Black Tea", veg: true, desc: "", price: 60 },
+  ]},
+  { cat: "Maggie", note: "", items: [
+    { name: "Simple Maggie", veg: true, desc: "", price: 30 },
+    { name: "Vegetable Maggie", veg: true, desc: "", price: 50 },
+    { name: "Garlic Maggie", veg: true, desc: "", price: 50 },
+  ]},
+  { cat: "Snacks", note: "", items: [
+    { name: "Garlic Bread", veg: true, desc: "3 pieces", price: 60 },
+    { name: "French Fries", veg: true, desc: "", price: 50 },
+    { name: "Peri Peri French Fries", veg: true, desc: "", price: 60 },
+  ]},
+  { cat: "Parathas", note: "", items: [
+    { name: "Aloo Paratha", veg: true, desc: "", price: 60 },
+    { name: "Pyaz Paratha", veg: true, desc: "", price: 60 },
+    { name: "Paneer Paratha", veg: true, desc: "", price: 80 },
+  ]},
+];
+
+let cart = {};
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = MENU.map((c,i)=>
+    `<div class="tab ${i===0?'active':''}" data-i="${i}" onclick="scrollToCat(${i})">${c.cat}</div>`
+  ).join('');
+}
+
+function renderMenu(){
+  const menu = document.getElementById('menu');
+  menu.innerHTML = MENU.map((c,ci)=>`
+    <div class="category" id="cat-${ci}">
+      <h2 class="category-title">${c.cat}</h2>
+      ${c.note ? `<p class="category-note">${c.note}</p>` : ''}
+      ${c.items.map((it,ii)=>{
+        const key = ci+'-'+ii;
+        return `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-name-row">
+              <span class="dot ${it.veg?'':'nonveg'}"></span>
+              <span class="item-name">${it.name}</span>
+            </div>
+            ${it.desc ? `<p class="item-desc">${it.desc}</p>` : ''}
+            <div class="item-price">₹${it.price}</div>
+          </div>
+          <div class="item-side" id="side-${key}">
+            <button class="add-btn" onclick="addItem('${key}')">Add</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function itemData(key){
+  const [ci,ii] = key.split('-').map(Number);
+  return MENU[ci].items[ii];
+}
+
+function addItem(key){
+  cart[key] = (cart[key]||0) + 1;
+  renderSide(key);
+  updateCartBar();
+}
+function changeQty(key,delta){
+  cart[key] = (cart[key]||0) + delta;
+  if(cart[key] <= 0) delete cart[key];
+  renderSide(key);
+  updateCartBar();
+}
+function renderSide(key){
+  const el = document.getElementById('side-'+key);
+  const qty = cart[key]||0;
+  if(qty === 0){
+    el.innerHTML = `<button class="add-btn" onclick="addItem('${key}')">Add</button>`;
+  } else {
+    el.innerHTML = `
+      <div class="stepper">
+        <button onclick="changeQty('${key}',-1)">−</button>
+        <span>${qty}</span>
+        <button onclick="changeQty('${key}',1)">+</button>
+      </div>`;
+  }
+}
+
+function cartCountTotal(){
+  let count=0, total=0;
+  for(const k in cart){
+    count += cart[k];
+    total += cart[k] * itemData(k).price;
+  }
+  return {count,total};
+}
+
+function updateCartBar(){
+  const {count,total} = cartCountTotal();
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartTotal').textContent = total;
+  document.getElementById('cartBar').classList.toggle('visible', count>0);
+}
+
+function scrollToCat(i){
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('active', idx===i));
+  document.getElementById('cat-'+i).scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function genOrderNo(){
+  return '#' + Math.floor(100 + Math.random()*900);
+}
+
+function openTicket(){
+  const {count,total} = cartCountTotal();
+  const table = document.getElementById('tableNum').value.trim();
+  const lines = document.getElementById('ticketLines');
+  if(count === 0){
+    lines.innerHTML = '<div class="empty-cart">Your order is empty.</div>';
+  } else {
+    lines.innerHTML = Object.keys(cart).map(k=>{
+      const it = itemData(k);
+      return `<div class="ticket-line"><span><span class="qty">${cart[k]}×</span>${it.name}</span><span>₹${it.price*cart[k]}</span></div>`;
+    }).join('');
+  }
+  document.getElementById('ticketTotal').textContent = '₹'+total;
+  document.getElementById('orderNo').textContent = genOrderNo();
+  document.getElementById('ticketMeta').textContent = (table ? 'Table '+table+' · ' : '') + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('overlay').classList.add('open');
+}
+function closeTicket(){
+  document.getElementById('overlay').classList.remove('open');
+}
+function newOrder(){
+  cart = {};
+  document.querySelectorAll('.item-side').forEach(el=>{
+    const key = el.id.replace('side-','');
+    renderSide(key);
+  });
+  updateCartBar();
+  closeTicket();
+}
+
+renderTabs();
+renderMenu();
+</script>
+</body>
+</html>
